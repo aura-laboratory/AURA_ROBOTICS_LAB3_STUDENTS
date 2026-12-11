@@ -18,7 +18,6 @@ from visualization_msgs.msg import Marker
 from .inspection import print_topic_snapshot
 from .transport import RETAINED
 
-LIKELIHOOD_THRESHOLDS = (0.12, 0.35, 0.65, 0.85)
 LIKELIHOOD_COLORS = (
     ColorRGBA(r=0.30, g=0.19, b=0.13, a=1.0),
     ColorRGBA(r=0.66, g=0.24, b=0.06, a=1.0),
@@ -94,9 +93,25 @@ class Scene:
         lines = np.stack((xy, tips), axis=1).reshape(-1, 2)
         msg.points = points(lines, 0.06)
         if len(likelihood):
-            bins = np.digitize(likelihood, LIKELIHOOD_THRESHOLDS)
+            likelihood = np.asarray(likelihood, dtype=float).reshape(-1)
+
+            # 5 bins by rank => each bin ~20% of points (robust even with many ties).
+            n = likelihood.size
+            bins = np.zeros(n, dtype=int)
+
+            finite = np.isfinite(likelihood)
+            if np.any(finite):
+                order = np.argsort(likelihood[finite], kind="mergesort")
+                ranks = np.empty(order.size, dtype=int)
+                ranks[order] = np.arange(order.size)
+                bins_finite = (ranks * 5) // order.size
+                bins[finite] = np.minimum(bins_finite, 4)
+
+            # Defensive in case LIKELIHOOD_COLORS isn't exactly length 5.
+            color_idx = np.minimum(bins, len(LIKELIHOOD_COLORS) - 1)
+
             msg.color.a = 1.0
-            msg.colors = [LIKELIHOOD_COLORS[index] for index in np.repeat(bins, 2)]
+            msg.colors = [LIKELIHOOD_COLORS[i] for i in np.repeat(color_idx, 2)]
         self.prediction_pub.publish(msg)
 
     def publish_estimate(self, pose):
