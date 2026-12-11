@@ -1,4 +1,5 @@
 """Run global localization from the known map and sensor messages."""
+
 from array import array
 
 import numpy as np
@@ -26,7 +27,9 @@ class LocalizerNode(Node):
         self.finished = False
         self.awaiting_frame = False
         self.cloud = self.create_publisher(ParticleCloud, "particles", RETAINED)
-        self.estimate_pub = self.create_publisher(PoseStamped, "estimated_pose", RETAINED)
+        self.estimate_pub = self.create_publisher(
+            PoseStamped, "estimated_pose", RETAINED
+        )
         self.request = self.create_publisher(UInt32, "request_step", RETAINED)
         self.state = self.create_publisher(PlaybackState, "playback_state", RETAINED)
         self.create_subscription(OccupancyGrid, "map", self.receive_map, RETAINED)
@@ -37,8 +40,15 @@ class LocalizerNode(Node):
 
     def receive_map(self, msg):
         if self.filter is None:
-            occupied = np.asarray(msg.data).reshape(msg.info.height, msg.info.width) != 0
-            self.filter = ParticleFilter(KnownMap.from_grid(occupied), self.rng, self.args.particles)
+            occupied = (
+                np.asarray(msg.data).reshape(msg.info.height, msg.info.width) != 0
+            )
+            self.filter = ParticleFilter(
+                KnownMap.from_grid(occupied),
+                self.rng,
+                self.args.particles,
+                self.args.resample_threshold,
+            )
             self.start_if_ready()
 
     def receive_frame(self, msg):
@@ -58,8 +68,14 @@ class LocalizerNode(Node):
             self.complete("Uniform global prior")
 
     def publish_state(self):
-        self.state.publish(PlaybackState(step=self.step, phase=self.phase,
-                                         paused=self.paused, finished=self.finished))
+        self.state.publish(
+            PlaybackState(
+                step=self.step,
+                phase=self.phase,
+                paused=self.paused,
+                finished=self.finished,
+            )
+        )
 
     def complete(self, phase, likelihood=None):
         self.phase = phase
@@ -95,9 +111,18 @@ class LocalizerNode(Node):
             self.timer.cancel()
         elif msg.data == "resume":
             self.paused = False
-            if self.frame is not None and self.filter is not None and not self.awaiting_frame:
+            if (
+                self.frame is not None
+                and self.filter is not None
+                and not self.awaiting_frame
+            ):
                 self.timer.reset()
-        elif msg.data == "next" and self.paused and self.frame is not None and self.filter is not None:
+        elif (
+            msg.data == "next"
+            and self.paused
+            and self.frame is not None
+            and self.filter is not None
+        ):
             if not self.awaiting_frame:
                 self.advance_phase()
             return
@@ -119,7 +144,9 @@ class LocalizerNode(Node):
                     self.finish("Compass measurement missing")
                     return
                 try:
-                    scores = self.filter.update_fusion(ranges, self.frame.compass_yaw_rad[0])
+                    scores = self.filter.update_fusion(
+                        ranges, self.frame.compass_yaw_rad[0]
+                    )
                 except NotImplementedError as error:
                     self.finish(str(error))
                     return

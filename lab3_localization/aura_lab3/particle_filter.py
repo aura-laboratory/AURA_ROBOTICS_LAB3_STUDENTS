@@ -12,12 +12,19 @@ RESAMPLE_THRESHOLD = 0.55
 class ParticleFilter:
     """Estimate a robot pose with a set of weighted Monte Carlo particles."""
 
-    def __init__(self, known_map, rng: np.random.Generator, count=DEFAULT_PARTICLES):
+    def __init__(
+        self,
+        known_map,
+        rng: np.random.Generator,
+        count=DEFAULT_PARTICLES,
+        resample_threshold=RESAMPLE_THRESHOLD,
+    ):
         self.map = known_map
         self.rng = rng
         self.count = count
         self.poses = self._sample_global(count)
         self.weights = np.full(count, 1.0 / count)
+        self.resample_threshold = resample_threshold
 
     def _sample_global(self, count):
         cells = self.map.free_cells[
@@ -61,7 +68,9 @@ class ParticleFilter:
         Return one relative likelihood per particle, as in update(). The compass
         measures map-frame yaw in radians, with 0.1 rad Gaussian noise.
         """
-        raise NotImplementedError("Implement ParticleFilter.update_fusion for --compass")
+        raise NotImplementedError(
+            "Implement ParticleFilter.update_fusion for --compass"
+        )
 
     def estimate(self, method="weighted-mean"):
         """Return one map-frame (x, y, yaw) pose from the weighted particles."""
@@ -93,7 +102,7 @@ class ParticleFilter:
         return 1.0 / np.square(self.weights).sum()
 
     def _should_resample(self):
-        return self._effective_count() < RESAMPLE_THRESHOLD * self.count
+        return self._effective_count() < self.resample_threshold * self.count
 
     def resample(self) -> bool:
         """Return True when the effective count triggers resampling."""

@@ -33,6 +33,10 @@ def main():
         "--estimate", choices=("mode", "weighted-mean", "user"), default="mode",
         help="pose estimate: highest-weight particle (default), weighted mean, or student method",
     )
+    parser.add_argument(
+        "--resample-threshold", type=float, default=0.55,
+        help="resampling threshold for the particle filter: a float value indicating the effective sample size fraction at which resampling occurs (default: 0.55)",
+    )
     parser.add_argument("--compass", action="store_true",
                         help="enable compass measurements and the student fusion exercise")
     parser.add_argument("--inspect-topics", action="store_true",
