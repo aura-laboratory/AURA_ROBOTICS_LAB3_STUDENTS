@@ -1,0 +1,5 @@
+<library path="playback_display">
+  <class name="aura_lab3_rviz/Playback" type="aura_lab3_rviz::Playback" base_class_type="rviz_common::Display">
+    <description>Show the completed filter stage and control playback.</description>
+  </class>
+</library>

@@ -1,0 +1,82 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 22; 27; 36
+    Fixed Frame: map
+    Frame Rate: 24
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Known map
+      Enabled: true
+      Alpha: 0.80
+      Draw Behind: true
+      Topic:
+        Value: /lab3/map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/Marker
+      Name: Particle headings (cyan prediction, warm likelihood)
+      Enabled: true
+      Topic:
+        Value: /lab3/prediction
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/Marker
+      Name: Actual robot pose (magenta arrow)
+      Enabled: true
+      Topic:
+        Value: /lab3/ground_truth
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/Marker
+      Name: Estimated robot pose (teal arrow)
+      Enabled: true
+      Topic:
+        Value: /lab3/estimated_pose_marker
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/Marker
+      Name: Scan beams (red hit, blue no return)
+      Enabled: true
+      Topic:
+        Value: /lab3/beams
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/Marker
+      Name: Planned path (green)
+      Enabled: true
+      Topic:
+        Value: /lab3/planned_path
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+    - Class: aura_lab3_rviz/Playback
+      Name: Filter playback
+      Enabled: true
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Angle: 0
+      Scale: 32
+      X: 10.5
+      Y: 9.4
+Window Geometry:
+  Width: 1120
+  Height: 810
